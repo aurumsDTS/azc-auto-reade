@@ -1,0 +1,47 @@
+
+name: Build AZC Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract AZC project
+        run: |
+          unzip -q azc-auto-reader-cloudbuild.zip -d project-src
+
+      - name: Build APK
+        run: |
+          GRADLEW=$(find project-src -name gradlew -type f | head -n 1)
+          if [ -z "$GRADLEW" ]; then
+            echo "File gradlew tidak ditemukan. Proyek belum siap dibangun."
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$GRADLEW")
+          cd "$PROJECT_DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AZC-APK
+          path: project-src/**/build/outputs/apk/debug/*.apk
