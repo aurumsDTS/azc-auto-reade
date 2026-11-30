@@ -21,16 +21,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
+      - name: Configure Android SDK
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$ANDROID_SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Extract AZC project
+      - name: Extract project ZIP
         run: |
           unzip -q azc-auto-reader-cloudbuild.zip -d project-src
 
-      - name: Find Android project
+      - name: Find Gradle project
         run: |
           GRADLEW=$(find project-src -name gradlew -type f | head -n 1)
           if [ -z "$GRADLEW" ]; then
